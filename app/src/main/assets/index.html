@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فوتورا | بازی مدیریت تیم فوتبال (نسخه کامل HTML)</title>
+  <style>
+    :root {
+      --bg: #0b110e; --panel: #121a15; --panel2: #0f1611; --border: #263429;
+      --text: #e9eee7; --muted: #8b9a8d; --lime: #c2f264; --green: #22d277;
+      --gold: #e5be68; --blue: #58a6ff; --purple: #cf63f7; --red: #ef6464;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Tahoma, Arial, sans-serif; font-size: 13px; line-height: 1.65; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; }
+    input, select { background: #0d1610; border: 1px solid #324634; border-radius: 8px; padding: 10px 12px; width: 100%; outline: none; }
+    input:focus, select:focus { border-color: var(--lime); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+    .btn-lime { background: var(--lime); color: #12200a; }
+    .btn-lime:hover { filter: brightness(1.06); }
+    .btn-outline { border: 1px solid #384e3b; background: #152118; color: #d4e3d4; }
+    .btn-diamond { background: linear-gradient(120deg, #9c3ee6, #cf5ef7); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 11px; }
+    .full { width: 100%; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; border: 1px solid #324634; background: #142017; }
+    .badge-lime { color: var(--lime); border-color: #c2f26444; background: #c2f26415; }
+    .badge-diamond { color: #eb9dff; border-color: #a548d466; background: #23132c; }
+    .badge-gold { color: var(--gold); border-color: #b58d3566; background: #231c10; }
+    .tick { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; background: #2aa9ff; color: #08131d; font-size: 10px; font-weight: 900; margin-inline-start: 5px; }
+    .muted { color: var(--muted); font-size: 11px; }
+    /* Onboarding */
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(ellipse at 50% 0%, #26492855, transparent 65%), var(--bg); }
+    .auth-card { width: 430px; max-width: 100%; padding: 24px; }
+    .logo { font-family: Arial, sans-serif; font-weight: 900; font-style: italic; font-size: 24px; color: #f2f5eb; letter-spacing: -1px; }
+    .logo span { color: var(--lime); }
+    /* App Shell */
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: #0d140fef; border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+    .top-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .layout { max-width: 1220px; margin: 0 auto; padding: 16px 14px 86px; }
+    .nav-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
+    .nav-tabs button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #101912; color: #a7b8aa; white-space: nowrap; font-size: 12px; font-weight: 600; }
+    .nav-tabs button.active { background: var(--lime); color: #12200a; border-color: var(--lime); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 820px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: #f0f5ef; }
+    /* Pitch */
+    .pitch { position: relative; height: 320px; border-radius: 10px; border: 1px solid #35583a; background: repeating-linear-gradient(0deg, #1b4227 0, #1b4227 32px, #163720 32px, #163720 64px); overflow: hidden; direction: ltr; }
+    .pitch-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #ffffff30; }
+    .pitch-circle { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid #ffffff30; }
+    .pitch-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .jersey { width: 30px; height: 30px; border-radius: 50%; background: #f2f5e9; color: #122514; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid #0e2413; box-shadow: 0 3px 8px #0008; }
+    .jersey.gk { background: #e9bb5f; }
+    .pitch-name { font-size: 9px; background: #091b0dcc; padding: 1px 5px; border-radius: 4px; white-space: nowrap; direction: rtl; }
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 12px; }
+    th, td { padding: 9px 10px; text-align: center; border-bottom: 1px solid #223025; }
+    th { color: #8da290; font-size: 10.5px; background: #0f1711; }
+    td:nth-child(2), th:nth-child(2) { text-align: right; }
+    tr.mine { background: #c2f26412; }
+    /* Chat */
+    .chat-box { height: 280px; overflow-y: auto; padding: 10px; background: #0d150f; border: 1px solid #243326; border-radius: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { padding: 8px 12px; border-radius: 9px; background: #17241a; border: 1px solid #2c3e2f; max-width: 85%; align-self: flex-start; }
+    .msg.own { background: #25361d; border-color: #466134; align-self: flex-end; }
+    .msg-head { font-size: 10px; color: var(--lime); font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e2d1a; border: 1px solid #88b84c; color: #e8f5da; padding: 10px 18px; border-radius: 10px; z-index: 99; font-size: 12px; box-shadow: 0 10px 30px #000a; display: none; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .form-opt { padding: 10px 6px; border-radius: 8px; border: 1px solid #2f4231; background: #101912; font-weight: 700; }
+    .form-opt.active { border-color: var(--lime); color: var(--lime); background: #c2f26415; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const OWNER_PHONE = "09999122537";
+    const FORMATIONS = ["4-3-3", "4-4-2", "3-5-2", "4-2-3-1", "4-5-1", "3-4-3", "5-4-1", "5-3-2", "4-1-4-1"];
+    const POS_NAMES = { GK: "دروازه‌بان", DEF: "مدافع", MID: "هافبک", FWD: "مهاجم" };
+    const COUNTRIES = [
+      { key: "iran", name: "ایران", leagues: ["لیگ برتر خلیج فارس", "لیگ آزادگان", "لیگ دسته دوم ایران", "لیگ دسته سوم ایران"] },
+      { key: "england", name: "انگلیس", leagues: ["لیگ برتر انگلیس", "چمپیونشیپ انگلیس"] },
+      { key: "germany", name: "آلمان", leagues: ["بوندسلیگا آلمان", "بوندسلیگا ۲ آلمان"] },
+      { key: "spain", name: "اسپانیا", leagues: ["لالیگا اسپانیا", "سگوندا دیویسیون"] },
+      { key: "italy", name: "ایتالیا", leagues: ["سری آ ایتالیا", "سری بی ایتالیا"] },
+      { key: "france", name: "فرانسه", leagues: ["لیگ ۱ فرانسه", "لیگ ۲ فرانسه"] },
+      { key: "netherlands", name: "هلند", leagues: ["اردیویسه هلند", "لیگ دسته اول هلند"] },
+      { key: "portugal", name: "پرتغال", leagues: ["لیگا پرتغال", "لیگا پرتغال ۲"] },
+    ];
+    const INITIAL_SQUAD = [
+      ["آراد مهرافزون", "GK", 24, 65, 1, 1406], ["رایان سپهرآرا", "DEF", 22, 64, 27, 1405],
+      ["هیراد آذرنیا", "DEF", 26, 62, 3, 1406], ["کارن روشن‌مهر", "DEF", 23, 63, 6, 1406],
+      ["نیوان شفق‌زاد", "DEF", 21, 59, 5, 1407], ["آرسام پارس‌آیین", "MID", 24, 66, 8, 1406],
+      ["کیوان ماه‌نشان", "MID", 22, 62, 21, 1406], ["رادمان افراوند", "MID", 21, 67, 14, 1407],
+      ["آترین آذرپوی", "FWD", 23, 65, 7, 1406], ["آروین مهرآسا", "FWD", 23, 69, 9, 1405],
+      ["داریان آسمان‌فر", "FWD", 24, 68, 20, 1406], ["ایلیا سپیدراد", "GK", 20, 56, 12, 1407],
+      ["بردیا نیل‌آذر", "DEF", 19, 54, 2, 1406], ["سامیار فروغ‌نیا", "MID", 22, 60, 11, 1407],
+      ["پارسا روشن‌بال", "FWD", 20, 58, 17, 1407], ["مهراد نیلوفران", "MID", 21, 57, 10, 1406],
+      ["اروند نوافر", "MID", 19, 52, 16, 1407], ["آبتین سپهرزاد", "DEF", 19, 51, 4, 1407]
+    ];
+    function priceForOvr(o) {
+      if (o <= 55) return Math.round((450000 + Math.max(0, o - 50) * 90000) / 50000) * 50000;
+      if (o <= 70) return Math.round((900000 + (o - 55) * 180000) / 100000) * 100000;
+      if (o <= 80) return Math.round((3600000 + (o - 70) * 640000) / 100000) * 100000;
+      return Math.round((10000000 + (o - 80) * 1600000) / 100000) * 100000;
+    }
+    const DEFAULT_MARKET = [
+      { key: "m0", name: "آدرین شهاب‌رو", pos: "FWD", age: 22, ovr: 86, num: 30, value: priceForOvr(86), gemPrice: 15, isDiamond: true },
+      { key: "m1", name: "رامتین ابرآوا", pos: "MID", age: 22, ovr: 84, num: 31, value: priceForOvr(84), gemPrice: 12, isDiamond: true },
+      { key: "m2", name: "سامیر افق‌نیا", pos: "FWD", age: 24, ovr: 80, num: 32, value: 10000000, gemPrice: 0, isDiamond: false },
+      { key: "m3", name: "رادمین سروآرا", pos: "MID", age: 21, ovr: 74, num: 33, value: priceForOvr(74), gemPrice: 0, isDiamond: false },
+      { key: "m4", name: "سامو رادآیین", pos: "DEF", age: 25, ovr: 76, num: 34, value: priceForOvr(76), gemPrice: 0, isDiamond: false },
+      { key: "m5", name: "تروان مهرپوی", pos: "GK", age: 27, ovr: 78, num: 35, value: priceForOvr(78), gemPrice: 0, isDiamond: false },
+    ];
+
+    const STORE_KEY = "footora_standalone_db_v1";
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      const db = {
+        currentPhone: null,
+        accounts: {},
+        market: DEFAULT_MARKET,
+        messages: [],
+        season: 1,
+      };
+      // Pre-register reserved owner club footora (09999122537) outside leagues
+      db.accounts[OWNER_PHONE] = makeClub(OWNER_PHONE, "footora", "footora", true);
+      saveDB(db);
+      return db;
+    }
+    function saveDB(db) { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+    function makeClub(phone, managerName, clubName, isOwner) {
+      return {
+        phone, managerName, name: isOwner ? "footora" : clubName,
+        isOwner, isVerified: isOwner, isModerator: isOwner, mutedUntil: 0,
+        balance: 24800000, gems: 17, xp: 0, formation: "4-3-3", mentality: "balanced",
+        trainingEndsAt: 0, trainingKind: null,
+        country: null, divisionName: null, round: 1, table: [],
+        players: INITIAL_SQUAD.map((p, i) => ({
+          id: i + 1, key: "init-" + i, name: p[0], pos: p[1], age: p[2], ovr: p[3],
+          num: p[4], contractUntil: p[5], fitness: 94, morale: 95,
+          value: priceForOvr(p[3]), salary: Math.round(priceForOvr(p[3]) * 0.025), starter: i < 11,
+        })),
+      };
+    }
+    function normPhone(raw) {
+      const en = String(raw || "").replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]).replace(/[\s\-()]/g, "");
+      if (!/^09\d{9}$/.test(en)) return null;
+      return en;
+    }
+    function fa(n) { return String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]); }
+    function money(v) { return v >= 1e6 ? fa((v / 1e6).toFixed(1).replace(/\.0$/, "")) + " میلیون" : fa(Math.round(v / 1000)) + " هزار"; }
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.style.display = "block";
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.display = "none", 3800);
+    }
+
+    let db = loadDB();
+    let ui = { tab: "dashboard", regPhone: null, chatMode: "public", chatTarget: null };
+
+    function currentClub() { return db.currentPhone ? db.accounts[db.currentPhone] : null; }
+
+    function checkTraining(club) {
+      if (club && club.trainingEndsAt && Date.now() >= club.trainingEndsAt) {
+        const isFit = club.trainingKind === "fitness";
+        club.players.forEach(p => {
+          p.fitness = Math.min(100, p.fitness + (isFit ? 15 : 6));
+          if (!isFit) p.ovr = Math.min(99, p.ovr + 1);
+          p.morale = Math.min(100, p.morale + 3);
+        });
+        club.xp += 40;
+        club.trainingEndsAt = 0; club.trainingKind = null;
+        saveDB(db);
+      }
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      const club = currentClub();
+      if (club) checkTraining(club);
+
+      if (!club) {
+        app.innerHTML = `<div class="auth-wrap"><div class="panel auth-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div class="logo">FOOTORA<span>.</span></div><span class="badge badge-lime">نسخه کامل HTML</span>
+          </div>
+          ${ui.regPhone ? `
+            <h2 style="margin:0 0 6px">ساخت باشگاه جدید</h2>
+            <p class="muted">شماره: <b dir="ltr">${ui.regPhone}</b></p>
+            <form id="regForm">
+              <label class="muted">نام مربی</label><input id="regMgr" required minlength="2" maxlength="35" placeholder="مثلاً: امیرحسین راد" style="margin:6px 0 10px" />
+              <label class="muted">نام تیم / باشگاه</label><input id="regClub" required minlength="2" maxlength="35" placeholder="مثلاً: ستارگان علی‌آباد" style="margin:6px 0 14px" />
+              <button class="btn btn-lime full" type="submit">ساخت باشگاه و ورود</button>
+              <button class="btn btn-outline full" type="button" style="margin-top:8px" onclick="ui.regPhone=null;render()">تغییر شماره</button>
+            </form>
+          ` : `
+            <h2 style="margin:0 0 6px">ورود با شماره موبایل</h2>
+            <p class="muted">بدون کد تایید! فقط شماره‌ات را وارد کن؛ هر شماره فقط یک حساب دارد.</p>
+            <form id="phoneForm">
+              <label class="muted">شماره موبایل</label>
+              <input id="phoneIn" dir="ltr" type="tel" required placeholder="0992 ××××××" style="text-align:center;font-size:16px;letter-spacing:1.5px;margin:8px 0 14px" />
+              <button class="btn btn-lime full" type="submit">ورود / ادامه</button>
+            </form>
+          `}
+        </div></div>`;
+        const pf = document.getElementById("phoneForm");
+        if (pf) pf.onsubmit = e => {
+          e.preventDefault();
+          const ph = normPhone(document.getElementById("phoneIn").value);
+          if (!ph) return notify("شماره موبایل معتبر ۱۱ رقمی وارد کنید (مثلاً 0992 ××××××)");
+          if (db.accounts[ph]) {
+            db.currentPhone = ph; saveDB(db); ui.tab = "dashboard"; render(); notify("خوش برگشتی " + db.accounts[ph].managerName + "!");
+          } else { ui.regPhone = ph; render(); }
+        };
+        const rf = document.getElementById("regForm");
+        if (rf) rf.onsubmit = e => {
+          e.preventDefault();
+          const mgr = document.getElementById("regMgr").value.trim();
+          const cname = document.getElementById("regClub").value.trim();
+          if (cname.toLowerCase() === "footora") return notify("نام footora اختصاصی مدیر کل است!");
+          const dup = Object.values(db.accounts).some(a => a.name.toLowerCase() === cname.toLowerCase());
+          if (dup) return notify("این نام باشگاه قبلاً استفاده شده است!");
+          db.accounts[ui.regPhone] = makeClub(ui.regPhone, mgr, cname, false);
+          db.currentPhone = ui.regPhone; ui.regPhone = null; saveDB(db); render(); notify("باشگاه «" + cname + "» ساخته شد!");
+        };
+        return;
+      }
+
+      const isAdmin = club.isOwner && club.phone === OWNER_PHONE;
+      const strength = Math.round(club.players.filter(p => p.starter).reduce((s, p) => s + p.ovr, 0) / 11);
+      const expiring = club.players.filter(p => p.contractUntil <= 1405).length;
+
+      app.innerHTML = `
+        <header class="topbar">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="logo">FOOTORA<span>.</span></div>
+            <span class="badge">${club.name}${club.isVerified ? '<span class="tick">✓</span>' : ""}</span>
+          </div>
+          <div class="top-stats">
+            <span class="badge badge-lime">🪙 ${money(club.balance)}</span>
+            <span class="badge badge-diamond">💎 ${fa(club.gems)}</span>
+            <span class="badge badge-gold">★ ${fa(club.xp)} XP</span>
+            <button class="btn btn-outline btn-sm" onclick="db.currentPhone=null;saveDB(db);render()">خروج</button>
+          </div>
+        </header>
+        <main class="layout">
+          <div class="nav-tabs">
+            ${[
+              ["dashboard", "پیشخوان"], ["squad", "بازیکنان و قراردادها"], ["tactics", "ترکیب و تاکتیک (۹ سیستم)"],
+              ["transfers", "نقل‌وانتقالات"], ["league", "لیگ ۲۰ تیمی و قهرمانان"], ["training", "تمرین ۴ ساعته"],
+              ["chat", "چت عمومی و خصوصی"], ...(isAdmin ? [["admin", "👑 پنل مدیریت"]] : []),
+            ].map(([k, l]) => `<button class="${ui.tab === k ? "active" : ""}" onclick="ui.tab='${k}';render()">${l}</button>`).join("")}
+          </div>
+          <div id="view"></div>
+        </main>`;
+
+      const view = document.getElementById("view");
+      if (ui.tab === "dashboard") {
+        view.innerHTML = `
+          <div class="grid-4">
+            <div class="panel"><div class="muted">بودجه باشگاه</div><div class="stat-val">${money(club.balance)} سکه</div></div>
+            <div class="panel"><div class="muted">الماس باشگاه</div><div class="stat-val" style="color:var(--purple)">💎 ${fa(club.gems)}</div></div>
+            <div class="panel"><div class="muted">قدرت ترکیب</div><div class="stat-val" style="color:var(--lime)">${fa(strength)} از ۱۰۰</div></div>
+            <div class="panel"><div class="muted">هشدار قرارداد</div><div class="stat-val" style="color:var(--gold)">${fa(expiring)} بازیکن</div></div>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0 0 8px">خوش اومدی ${club.managerName}!</h3>
+            <p class="muted">${isAdmin ? "شما مدیر کل (footora) هستید و خارج از لیگ‌ها بر بازی، بازار الماسی و چت نظارت می‌کنید." : club.divisionName ? `لیگ فعلی شما: ${club.divisionName} (هفته ${fa(club.round)} از ۱۹)` : "از تب «لیگ ۲۰ تیمی» کشور و لیگ دلخواهت را انتخاب کن."}</p>
+          </div>`;
+      } else if (ui.tab === "squad") {
+        view.innerHTML = `<div class="panel"><h3 style="margin:0 0 12px">فهرست بازیکنان (${fa(club.players.length)} نفر) — تمدید و تعویض</h3>
+          <div class="table-wrap"><table><thead><tr><th>نام</th><th>پست</th><th>قدرت</th><th>وضعیت</th><th>قرارداد</th><th>عملیات</th></tr></thead><tbody>
+          ${club.players.map(p => `<tr>
+            <td><b>${p.name}</b></td><td>${POS_NAMES[p.pos]}</td><td><b style="color:var(--lime)">${fa(p.ovr)}</b></td>
+            <td>${p.starter ? '<span class="badge badge-lime">اصلی</span>' : '<span class="badge">ذخیره</span>'}</td>
+            <td>پایان ${fa(p.contractUntil)}</td>
+            <td style="display:flex;gap:6px;justify-content:center">
+              <button class="btn btn-outline btn-sm" onclick="renewPlayer(${p.id})">تمدید (+۱ فصل)</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleStarter(${p.id})">${p.starter ? "به نیمکت" : "به ترکیب"}</button>
+            </td></tr>`).join("")}
+          </tbody></table></div></div>`;
+      } else if (ui.tab === "tactics") {
+        const starters = club.players.filter(p => p.starter);
+        const gk = starters.find(p => p.pos === "GK");
+        const out = starters.filter(p => p !== gk);
+        const lines = club.formation.split("-").map(Number).reverse();
+        let idx = 0, nodes = [];
+        lines.forEach((c, r) => { for (let i = 0; i < c; i++) if (out[idx]) nodes.push({ p: out[idx++], x: (i + 1) * (100 / (c + 1)), y: 15 + r * (lines.length === 4 ? 19 : 26) }); });
+        if (gk) nodes.push({ p: gk, x: 50, y: 88 });
+        view.innerHTML = `<div class="grid-2">
+          <div class="panel"><h3 style="margin:0 0 10px">زمین ترکیب (${fa(club.formation)})</h3>
+            <div class="pitch"><div class="pitch-line"></div><div class="pitch-circle"></div>
+              ${nodes.map(n => `<div class="pitch-node" style="left:${n.x}%;top:${n.y}%"><div class="jersey ${n.p.pos === "GK" ? "gk" : ""}">${fa(n.p.num)}</div><div class="pitch-name">${n.p.name.split(" ").slice(-1)[0]}</div></div>`).join("")}
+            </div>
+          </div>
+          <div class="panel"><h3 style="margin:0 0 10px">انتخاب سیستم بازی (۹ ترکیب)</h3>
+            <div class="form-grid">${FORMATIONS.map(f => `<button class="form-opt ${club.formation === f ? "active" : ""}" onclick="setFormation('${f}')">${fa(f)}</button>`).join("")}</div>
+          </div></div>`;
+      } else if (ui.tab === "transfers") {
+        view.innerHTML = `<div class="grid-3">${db.market.map(m => {
+          const owned = club.players.some(p => p.key === m.key);
+          return `<div class="panel" style="${m.isDiamond ? "border-color:#a548d488;background:linear-gradient(160deg,#1a1426,#121a15)" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="badge ${m.isDiamond ? "badge-diamond" : "badge-lime"}">${m.isDiamond ? "ستاره الماسی 💎" : "بازیکن آزاد"}</span>
+              <b style="font-size:20px;color:var(--lime)">${fa(m.ovr)}</b>
+            </div>
+            <h3 style="margin:10px 0 4px">${m.name}</h3>
+            <div class="muted">${POS_NAMES[m.pos]} · ${fa(m.age)} سال</div>
+            <div style="margin:14px 0;font-weight:800">${m.isDiamond ? `💎 ${fa(m.gemPrice)} الماس` : `🪙 ${money(m.value)} سکه`}</div>
+            <button class="btn full ${owned ? "btn-outline" : m.isDiamond ? "btn-diamond" : "btn-lime"}" ${owned ? "disabled" : ""} onclick="buyMarket('${m.key}')">${owned ? "در باشگاه شما" : m.isDiamond ? "خرید با الماس" : "خرید بازیکن"}</button>
+          </div>`;
+        }).join("")}</div>`;
+      } else if (ui.tab === "league") {
+        if (isAdmin) {
+          view.innerHTML = `<div class="panel" style="text-align:center;padding:34px"><h3>حساب مدیر کل (footora) خارج از لیگ‌هاست</h3><p class="muted">شما برای مدیریت و نظارت در بازی حضور دارید.</p></div>`;
+        } else if (!club.divisionName) {
+          view.innerHTML = `<div class="panel" style="max-width:540px"><h3 style="margin:0 0 10px">انتخاب کشور و لیگ ۲۰ تیمی</h3>
+            <label class="muted">کشور</label><select id="selCountry" onchange="updateDivs()" style="margin:6px 0 10px">${COUNTRIES.map(c => `<option value="${c.key}">${c.name}</option>`).join("")}</select>
+            <label class="muted">لیگ</label><select id="selDiv" style="margin:6px 0 14px">${COUNTRIES[0].leagues.map(l => `<option value="${l}">${l}</option>`).join("")}</select>
+            <button class="btn btn-lime full" onclick="joinLeague()">ورود به لیگ ۲۰ تیمی (۱۹ بازی رفت)</button></div>`;
+        } else {
+          const sorted = [...club.table].sort((a, b) => b.pts - a.pts || b.gd - a.gd);
+          view.innerHTML = `<div class="panel" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div><h3 style="margin:0">${club.divisionName}</h3><div class="muted">هفته ${fa(club.round)} از ۱۹ · پیروزی: ۴۰۰K · مساوی: ۱۵۰K · کنفرانس و چمپیونز از فصل دوم</div></div>
+            <button class="btn btn-lime" onclick="simLeagueRound()">${club.round <= 19 ? "شبیه‌سازی هفته " + fa(club.round) : "شروع فصل بعد"}</button>
+          </div>
+          <div class="panel"><div class="table-wrap"><table><thead><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>
+          ${sorted.map((t, i) => `<tr class="${t.mine ? "mine" : ""}"><td>${fa(i + 1)}</td><td><b>${t.name}</b></td><td>${fa(t.p)}</td><td>${fa(t.w)}</td><td>${fa(t.d)}</td><td>${fa(t.l)}</td><td dir="ltr">${fa(t.gd)}</td><td><b>${fa(t.pts)}</b></td></tr>`).join("")}
+          </tbody></table></div></div>`;
+        }
+      } else if (ui.tab === "training") {
+        const active = club.trainingEndsAt && club.trainingEndsAt > Date.now();
+        const minsLeft = active ? Math.ceil((club.trainingEndsAt - Date.now()) / 60000) : 0;
+        view.innerHTML = `<div class="panel"><h3>تمرین ۴ ساعته تیم</h3><p class="muted">${active ? `تمرین در حال اجراست (${fa(minsLeft)} دقیقه باقی‌مانده).` : "با شروع تمرین، بعد از ۴ ساعت +۱ قدرت، +۶ آمادگی و +۴۰ XP دریافت می‌کنید (هزینه: ۲۵۰ هزار سکه)."}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn btn-lime" ${active ? "disabled" : ""} onclick="startTrain('attack')">شروع تمرین هجومی (۴ ساعت)</button>
+            <button class="btn btn-outline" ${active ? "disabled" : ""} onclick="startTrain('fitness')">شروع تمرین بدنسازی (۴ ساعت)</button>
+          </div></div>`;
+      } else if (ui.tab === "chat") {
+        const others = Object.values(db.accounts).filter(a => a.phone !== club.phone);
+        if (ui.chatMode === "private" && !ui.chatTarget && others[0]) ui.chatTarget = others[0].phone;
+        const msgs = db.messages.filter(m => ui.chatMode === "public" ? !m.to : ((m.from === club.phone && m.to === ui.chatTarget) || (m.from === ui.chatTarget && m.to === club.phone)));
+        const muted = club.mutedUntil && club.mutedUntil > Date.now() && !club.isOwner;
+        view.innerHTML = `<div class="panel">
+          <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+            <button class="btn btn-sm ${ui.chatMode === "public" ? "btn-lime" : "btn-outline"}" onclick="ui.chatMode='public';render()">چت عمومی</button>
+            <button class="btn btn-sm ${ui.chatMode === "private" ? "btn-lime" : "btn-outline"}" onclick="ui.chatMode='private';render()">چت خصوصی</button>
+            ${ui.chatMode === "private" ? `<select style="width:auto;padding:6px 10px" onchange="ui.chatTarget=this.value;render()">${others.map(o => `<option value="${o.phone}" ${ui.chatTarget === o.phone ? "selected" : ""}>${o.managerName} (${o.name})</option>`).join("")}</select>` : ""}
+          </div>
+          <div class="chat-box">${msgs.map(m => `<div class="msg ${m.from === club.phone ? "own" : ""}"><div class="msg-head">${m.senderName} (${m.clubName})${m.verified ? '<span class="tick">✓</span>' : ""}</div><div>${m.text}</div></div>`).join("") || '<div class="muted" style="text-align:center;margin:auto">هنوز پیامی ارسال نشده است.</div>'}</div>
+          ${muted ? '<div class="badge badge-gold">شما در سکوت هستید و فعلاً نمی‌توانید پیام بفرستید.</div>' : `
+          <form id="chatForm" style="display:flex;gap:8px"><input id="chatIn" placeholder="پیامت را بنویس..." required /><button class="btn btn-lime" type="submit">ارسال</button></form>`}
+        </div>`;
+        const cf = document.getElementById("chatForm");
+        if (cf) cf.onsubmit = e => {
+          e.preventDefault();
+          const txt = document.getElementById("chatIn").value.trim();
+          if (!txt) return;
+          if (ui.chatMode === "private" && !ui.chatTarget) return notify("کاربری برای چت خصوصی انتخاب کنید.");
+          db.messages.push({ from: club.phone, to: ui.chatMode === "private" ? ui.chatTarget : null, senderName: club.managerName, clubName: club.name, verified: club.isVerified, text: txt });
+          saveDB(db); render();
+        };
+      } else if (ui.tab === "admin" && isAdmin) {
+        const list = Object.values(db.accounts);
+        view.innerHTML = `<div class="grid-2">
+          <div class="panel"><h3>افزودن بازیکن به بازار (عادی / الماسی)</h3>
+            <form id="admAdd">
+              <label class="muted">نام بازیکن</label><input id="apName" required placeholder="مثلاً: کیان الماسی" style="margin:4px 0 8px" />
+              <div class="grid-2">
+                <div><label class="muted">پست</label><select id="apPos"><option value="FWD">مهاجم</option><option value="MID">هافبک</option><option value="DEF">مدافع</option><option value="GK">دروازه‌بان</option></select></div>
+                <div><label class="muted">اورال (۵۰ تا ۹۹)</label><input id="apOvr" type="number" min="50" max="99" value="85" /></div>
+              </div>
+              <div class="grid-2" style="margin:8px 0">
+                <div><label class="muted">الماسی باشد؟</label><select id="apDia"><option value="1">بله — بازیکن الماسی 💎</option><option value="0">خیر — بازیکن سکه‌ای</option></select></div>
+                <div><label class="muted">قیمت الماس</label><input id="apGems" type="number" min="1" value="15" /></div>
+              </div>
+              <button class="btn btn-lime full" type="submit">افزودن به بازار</button>
+            </form>
+          </div>
+          <div class="panel"><h3>افزودن پول و الماس</h3>
+            <form id="admRes">
+              <label class="muted">انتخاب کاربر</label><select id="arUser" style="margin:4px 0 8px">${list.map(u => `<option value="${u.phone}">${u.name} (${u.phone})</option>`).join("")}</select>
+              <div class="grid-2" style="margin-bottom:10px">
+                <div><label class="muted">سکه</label><input id="arCoins" type="number" value="10000000" /></div>
+                <div><label class="muted">الماس 💎</label><input id="arGems" type="number" value="25" /></div>
+              </div>
+              <button class="btn btn-diamond full" type="submit">واریز پول و الماس</button>
+            </form>
+          </div></div>`;
+        document.getElementById("admAdd").onsubmit = e => {
+          e.preventDefault();
+          const ovr = Math.max(50, Math.min(99, Number(document.getElementById("apOvr").value)));
+          const isD = document.getElementById("apDia").value === "1";
+          db.market.unshift({
+            key: "adm-" + Date.now(), name: document.getElementById("apName").value.trim(),
+            pos: document.getElementById("apPos").value, age: 22, ovr, num: 77,
+            value: priceForOvr(ovr), gemPrice: isD ? Number(document.getElementById("apGems").value) : 0, isDiamond: isD,
+          });
+          saveDB(db); render(); notify("بازیکن به بازار اضافه شد!");
+        };
+        document.getElementById("admRes").onsubmit = e => {
+          e.preventDefault();
+          const u = db.accounts[document.getElementById("arUser").value];
+          if (!u) return;
+          u.balance += Number(document.getElementById("arCoins").value);
+          u.gems += Number(document.getElementById("arGems").value);
+          saveDB(db); render(); notify("پول و الماس واریز شد!");
+        };
+      }
+    }
+
+    window.setFormation = f => { currentClub().formation = f; saveDB(db); render(); notify("ترکیب ذخیره شد!"); };
+    window.renewPlayer = id => {
+      const c = currentClub(), p = c.players.find(x => x.id === id);
+      if (!p || c.balance < p.salary * 3) return notify("بودجه کافی نیست!");
+      c.balance -= p.salary * 3; p.contractUntil++; saveDB(db); render(); notify("قرارداد " + p.name + " تمدید شد!");
+    };
+    window.toggleStarter = id => {
+      const c = currentClub(), p = c.players.find(x => x.id === id);
+      if (!p) return;
+      if (p.starter) {
+        const swap = c.players.find(x => !x.starter && (x.pos === "GK") === (p.pos === "GK"));
+        if (!swap) return notify("جایگزین هم‌پست روی نیمکت نیست!");
+        p.starter = false; swap.starter = true;
+      } else {
+        const swap = c.players.find(x => x.starter && (x.pos === "GK") === (p.pos === "GK"));
+        if (!swap) return notify("بازیکن اصلی هم‌پست پیدا نشد!");
+        p.starter = true; swap.starter = false;
+      }
+      saveDB(db); render(); notify("ترکیب به‌روز شد!");
+    };
+    window.buyMarket = key => {
+      const c = currentClub(), m = db.market.find(x => x.key === key);
+      if (!m) return;
+      if (m.isDiamond) { if (c.gems < m.gemPrice) return notify("الماس کافی نیست!"); c.gems -= m.gemPrice; }
+      else { if (c.balance < m.value) return notify("سکه کافی نیست!"); c.balance -= m.value; }
+      c.players.push({ id: Date.now(), key: m.key, name: m.name, pos: m.pos, age: m.age, ovr: m.ovr, num: m.num, contractUntil: 1407, fitness: 100, morale: 95, value: m.value, salary: Math.round(m.value * 0.025), starter: false });
+      saveDB(db); render(); notify(m.name + " به باشگاه پیوست!");
+    };
+    window.updateDivs = () => {
+      const k = document.getElementById("selCountry").value;
+      const c = COUNTRIES.find(x => x.key === k);
+      document.getElementById("selDiv").innerHTML = c.leagues.map(l => `<option value="${l}">${l}</option>`).join("");
+    };
+    window.joinLeague = () => {
+      const c = currentClub();
+      c.country = document.getElementById("selCountry").value;
+      c.divisionName = document.getElementById("selDiv").value;
+      c.round = 1;
+      c.table = [{ name: c.name, mine: true, p: 0, w: 0, d: 0, l: 0, gd: 0, pts: 0 }];
+      for (let i = 1; i <= 19; i++) c.table.push({ name: c.divisionName + " " + fa(i), mine: false, p: 0, w: 0, d: 0, l: 0, gd: 0, pts: 0 });
+      saveDB(db); render(); notify("وارد " + c.divisionName + " شدید!");
+    };
+    window.simLeagueRound = () => {
+      const c = currentClub();
+      if (c.round > 19) { c.round = 1; c.table.forEach(t => { t.p = t.w = t.d = t.l = t.gd = t.pts = 0; }); saveDB(db); render(); return notify("فصل جدید آغاز شد!"); }
+      for (let i = 0; i < 20; i += 2) {
+        const a = c.table[i], b = c.table[i + 1];
+        const ga = Math.floor(Math.random() * 4), gb = Math.floor(Math.random() * 4);
+        a.p++; b.p++; a.gd += ga - gb; b.gd += gb - ga;
+        if (ga > gb) { a.w++; a.pts += 3; b.l++; } else if (ga < gb) { b.w++; b.pts += 3; a.l++; } else { a.d++; b.d++; a.pts++; b.pts++; }
+        if (a.mine || b.mine) {
+          const mineWin = (a.mine && ga > gb) || (b.mine && gb > ga);
+          const draw = ga === gb;
+          c.balance += mineWin ? 400000 : draw ? 150000 : 0;
+          c.xp += mineWin ? 180 : draw ? 70 : 0;
+        }
+      }
+      c.round++; saveDB(db); render(); notify("نتایج هفته ثبت شد!");
+    };
+    window.startTrain = kind => {
+      const c = currentClub();
+      if (c.balance < 250000) return notify("بودجه کافی نیست!");
+      c.balance -= 250000; c.trainingKind = kind; c.trainingEndsAt = Date.now() + 4 * 3600 * 1000;
+      saveDB(db); render(); notify("تمرین ۴ ساعته آغاز شد!");
+    };
+    render();
+  </script>
+</body>
+</html>
